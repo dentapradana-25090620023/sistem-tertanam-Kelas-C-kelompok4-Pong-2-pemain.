@@ -86,6 +86,8 @@ dijalankan di Vivado (*Run Simulation*, top `tb_soc`); satu frame = 16,8 ms wakt
 | SW15 | atas = reset, bawah = jalan |
 | btnU / btnD / btnL / btnR | sama dengan tombol panah keyboard |
 | btnC | sama dengan Enter dan Spasi |
+| Menu game | Up/Down atau W/S untuk memilih; Left/Right atau A/D untuk mengubah opsi |
+| Saat bermain | W/S menggerakkan pemain kiri; Up/Down menggerakkan pemain kanan |
 | LED15 | menyala bila prosesor berhenti (instruksi tak dikenal / `ecall`) |
 | 7-segment | diatur program (`score_show`, `seg7_hex`) |
 | Port USB (J2) | keyboard |
@@ -158,7 +160,7 @@ Cari komentar `[PENGEMBANGAN]` di kode VHDL:
 | Layar hitam, LED15 mati | SW15 masih di atas (reset). Turunkan SW15. |
 | LED15 menyala | Prosesor menemui instruksi tak dikenal. Periksa `MARCH` (harus `rv32i` kecuali ekstensi M sudah dibuat). |
 | Monitor "No signal" | Periksa kabel VGA; coba monitor lain. |
-| Tombol tidak terbaca di board | Keyboard tidak kompatibel dengan chip USB→PS/2 Basys 3. Lihat angka EVENT di demo: bila tidak berubah saat ditekan, ganti keyboard (keyboard sederhana/lama lebih mudah dikenali). Tombol board tetap bisa dipakai. |
+| Tombol tidak terbaca di board | Keyboard tidak kompatibel dengan chip USB→PS/2 Basys 3. Lihat angka EVENT di demo: bila tidak berubah saat ditekan, ganti keyboard (keyboard sederhana/lama lebih mudah dikenali). Jika panah terbaca sebagai kode keypad tanpa awalan `E0`, demo dan game tetap memetakannya sebagai panah. Tombol board tetap bisa dipakai. |
 | `riscv-none-elf-gcc: command not found` | Folder `bin` xPack belum masuk PATH (lihat jobsheet). |
 | `sdl2-config: command not found` | Windows: gunakan terminal **MSYS2 UCRT64**, bukan MSYS. Linux: `sudo apt install libsdl2-dev`. |
 | Program terlalu besar | Pesan dari linker: kurangi data/array besar. |

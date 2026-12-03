@@ -647,11 +647,13 @@ static void apply_skin_change(game_t *g, int idx, int dir) {
 static void game_input(game_t *g) {
     if (g->state == ST_MENU) {
         int dir = 0;
-        if (key_pressed(KEY_UP)) g->menu_idx = cycle_val(g->menu_idx, -1, MENU_OPT_CNT);
-        else if (key_pressed(KEY_DOWN)) g->menu_idx = cycle_val(g->menu_idx, 1, MENU_OPT_CNT);
+        if (key_pressed(KEY_UP) || key_pressed(KEY_W))
+            g->menu_idx = cycle_val(g->menu_idx, -1, MENU_OPT_CNT);
+        else if (key_pressed(KEY_DOWN) || key_pressed(KEY_S))
+            g->menu_idx = cycle_val(g->menu_idx, 1, MENU_OPT_CNT);
 
-        if (key_pressed(KEY_LEFT)) dir = -1;
-        if (key_pressed(KEY_RIGHT)) dir = 1;
+        if (key_pressed(KEY_LEFT) || key_pressed(KEY_A)) dir = -1;
+        if (key_pressed(KEY_RIGHT) || key_pressed(KEY_D)) dir = 1;
         if (dir != 0) apply_menu_change(g, g->menu_idx, dir);
 
         if (key_pressed(KEY_ENTER)) {
@@ -667,11 +669,13 @@ static void game_input(game_t *g) {
 
     if (g->state == ST_SKIN) {
         int dir = 0;
-        if (key_pressed(KEY_UP)) g->skin_idx = cycle_val(g->skin_idx, -1, SKIN_OPT_CNT);
-        else if (key_pressed(KEY_DOWN)) g->skin_idx = cycle_val(g->skin_idx, 1, SKIN_OPT_CNT);
+        if (key_pressed(KEY_UP) || key_pressed(KEY_W))
+            g->skin_idx = cycle_val(g->skin_idx, -1, SKIN_OPT_CNT);
+        else if (key_pressed(KEY_DOWN) || key_pressed(KEY_S))
+            g->skin_idx = cycle_val(g->skin_idx, 1, SKIN_OPT_CNT);
 
-        if (key_pressed(KEY_LEFT)) dir = -1;
-        if (key_pressed(KEY_RIGHT)) dir = 1;
+        if (key_pressed(KEY_LEFT) || key_pressed(KEY_A)) dir = -1;
+        if (key_pressed(KEY_RIGHT) || key_pressed(KEY_D)) dir = 1;
         if (dir != 0) apply_skin_change(g, g->skin_idx, dir);
 
         if (key_pressed(KEY_ENTER)) {
@@ -730,11 +734,13 @@ static void game_input(game_t *g) {
     if (g->state == ST_PAUSE) {
         int dir = 0;
         if (key_pressed(KEY_P)) { g->state = ST_PLAY; return; }
-        if (key_pressed(KEY_UP)) g->pause_idx = cycle_val(g->pause_idx, -1, PAUSE_OPT_CNT);
-        else if (key_pressed(KEY_DOWN)) g->pause_idx = cycle_val(g->pause_idx, 1, PAUSE_OPT_CNT);
+        if (key_pressed(KEY_UP) || key_pressed(KEY_W))
+            g->pause_idx = cycle_val(g->pause_idx, -1, PAUSE_OPT_CNT);
+        else if (key_pressed(KEY_DOWN) || key_pressed(KEY_S))
+            g->pause_idx = cycle_val(g->pause_idx, 1, PAUSE_OPT_CNT);
 
-        if (key_pressed(KEY_LEFT)) dir = -1;
-        if (key_pressed(KEY_RIGHT)) dir = 1;
+        if (key_pressed(KEY_LEFT) || key_pressed(KEY_A)) dir = -1;
+        if (key_pressed(KEY_RIGHT) || key_pressed(KEY_D)) dir = 1;
 
         if (dir != 0) {
             if (g->pause_idx == 1 && g->mode == MODE_1P_CPU) g->bot_diff = cycle_val(g->bot_diff, dir, BOT_DIFF_COUNT);
@@ -1415,7 +1421,7 @@ static void draw_menu_full(const game_t *g) {
     fb_text_big(tx, 5, "PONG", COL_P1, 3);
     draw_text_center(24, STR_TEAM, COL_GOLD);
     draw_menu_options(g);
-    draw_text_center(109, "PANAH:PILIH  ENTER:OK", COL_WALL);
+    draw_text_center(109, "UP/DN OR W/S: PILIH  LR OR A/D: UBAH", COL_WALL);
 }
 
 static void draw_skin_screen(const game_t *g) {
