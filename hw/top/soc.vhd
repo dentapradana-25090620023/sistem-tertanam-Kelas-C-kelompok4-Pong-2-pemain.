@@ -11,6 +11,8 @@
 --   0x2000_0010  FRAME  (baca)  penghitung frame, naik 1 setiap vblank (60 Hz)
 --   0x2000_0014  RAND   (baca)  angka acak 16 bit (LFSR berjalan bebas)
 --   0x2000_0018  KEYEVT (baca)  event keyboard terakhir (lihat key_state.vhd)
+--   0x2000_0020  TIMER  (baca)  penghitung mikrodetik 32-bit (25 MHz / 25)
+--   0x2000_0024  TCTRL  (R/W)   bit 0=enable, bit 1=clear (write-1-to-clear)
 --   0x2000_0100 - 0x2000_011C  KEYS (baca) 256 bit status tombol, 8 word
 --   [PENGEMBANGAN] periferal baru: gunakan alamat 0x2000_0020 ke atas
 --
@@ -67,6 +69,9 @@ architecture rtl of soc is
   signal kvalid : std_logic;
   signal keys : std_logic_vector(255 downto 0);
   signal kevt : std_logic_vector(31 downto 0);
+  signal timer_addr : std_logic;
+  signal timer_rdata : std_logic_vector(31 downto 0);
+  signal timer_wr : std_logic;
 begin
 
   -- ---------------------------------------------------------------------------
@@ -105,6 +110,13 @@ begin
               b_addr => fb_vaddr, b_dout => fb_vdata);
 
   -- ---------------------------------------------------------------------------
+  -- Timer MMIO: 0x20 = mikrodetik, 0x24 = control.
+  timer_addr <= d_addr(2);
+  timer_wr <= '1' when (sel_io = '1' and d_addr(7 downto 2) = "001001" and d_we /= "0000") else '0';
+  u_timer : entity work.timer_mmio
+    port map (clk => clk, rst => rst, addr => timer_addr,
+              wr_en => timer_wr, wr_data => d_wdata, rd_data => timer_rdata);
+
   -- Register I/O: tulis
   -- ---------------------------------------------------------------------------
   process (clk)
@@ -141,6 +153,8 @@ begin
           when "000100" => io_dout <= std_logic_vector(frame_cnt);    -- 0x010
           when "000101" => io_dout(15 downto 0) <= lfsr;              -- 0x014
           when "000110" => io_dout <= kevt;                           -- 0x018
+          when "001000" => io_dout <= timer_rdata;                    -- 0x020 COUNT (us)
+          when "001001" => io_dout <= timer_rdata;                    -- 0x024 CTRL
           when others   => null;
         end case;
       end if;
