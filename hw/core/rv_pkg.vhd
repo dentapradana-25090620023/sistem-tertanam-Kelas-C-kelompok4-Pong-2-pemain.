@@ -36,7 +36,15 @@ package rv_pkg is
   constant ALU_SRA  : alu_op_t := "0111";
   constant ALU_OR   : alu_op_t := "1000";
   constant ALU_AND  : alu_op_t := "1001";
-  -- [PENGEMBANGAN] Ekstensi M: tambahkan mis. ALU_MUL "1010", ALU_MULH "1011", ...
+  -- Ekstensi M (RV32M), bagian perkalian. Pembagian ditangani divider.vhd
+  -- karena butuh banyak siklus (lihat rv32i_core.vhd, keadaan S_DIV).
+  constant ALU_MUL    : alu_op_t := "1010";   -- mul    : 32 bit rendah rs1 x rs2
+  constant ALU_MULH   : alu_op_t := "1011";   -- mulh   : 32 bit tinggi, signed x signed
+  constant ALU_MULHSU : alu_op_t := "1100";   -- mulhsu : 32 bit tinggi, signed x unsigned
+  constant ALU_MULHU  : alu_op_t := "1101";   -- mulhu  : 32 bit tinggi, unsigned x unsigned
+
+  -- funct7 untuk seluruh instruksi RV32M (instr[31:25])
+  constant F7_MULDIV  : std_logic_vector(6 downto 0) := "0000001";
 
   -- Ukuran memori (dalam word 32-bit)
   constant MAIN_WORDS : integer := 8192;   -- 32 KB program + data + stack

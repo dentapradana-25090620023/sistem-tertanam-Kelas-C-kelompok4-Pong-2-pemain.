@@ -24,7 +24,8 @@ add_files -norecurse [concat \
     [glob $root/hw/periph/*.vhd] \
     [glob $root/hw/top/*.vhd]]
 add_files -fileset constrs_1 -norecurse $root/hw/top/basys3.xdc
-add_files -fileset sim_1 -norecurse $root/hw/sim/tb_soc.vhd
+# semua file simulasi (tb_soc, tb_timer, testbench ekstensi M, dan paket data uji)
+add_files -fileset sim_1 -norecurse [glob $root/hw/sim/*.vhd]
 
 set_property top top_basys3 [current_fileset]
 set_property top tb_soc [get_filesets sim_1]

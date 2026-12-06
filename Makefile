@@ -4,6 +4,7 @@
 #   make pc  [APP=demo]        jalankan program di laptop (x86 + SDL2)
 #   make rv  [APP=demo]        compile untuk RISC-V -> hw/mem/program_init.vhd
 #   make sim [APP=demo]        simulasi SoC dengan GHDL -> build/frame.png
+#   make test-hw               uji hardware ekstensi M + timer MMIO (GHDL)
 #   make clean
 #
 # APP   : demo | selftest | game        (folder di sw/)
@@ -78,10 +79,10 @@ $(PROG_VHD): $(RV_ELF)
 # ---------------------------------------------------------------------------
 # Simulasi SoC dengan GHDL (opsional)
 # ---------------------------------------------------------------------------
-HW_SRC := hw/core/rv_pkg.vhd $(PROG_VHD) hw/core/alu.vhd hw/core/regfile.vhd \
-          hw/core/rv32i_core.vhd hw/mem/main_mem.vhd hw/mem/fb_mem.vhd \
+HW_SRC := hw/core/rv_pkg.vhd $(PROG_VHD) hw/core/alu.vhd hw/core/divider.vhd \
+          hw/core/regfile.vhd hw/core/rv32i_core.vhd hw/mem/main_mem.vhd hw/mem/fb_mem.vhd \
           hw/periph/vga_fb.vhd hw/periph/ps2_rx.vhd hw/periph/key_state.vhd \
-          hw/top/soc.vhd hw/sim/tb_soc.vhd
+          hw/periph/timer_mmio.vhd hw/top/soc.vhd hw/sim/tb_soc.vhd
 FRAMES ?= 3
 
 .PHONY: sim
@@ -90,6 +91,14 @@ sim: $(PROG_VHD) | $(BUILD)
 	cd $(BUILD) && $(GHDL) -e --std=93c tb_soc
 	cd $(BUILD) && $(GHDL) -r --std=93c tb_soc --ieee-asserts=disable -gCAPTURE_FRAME=$(FRAMES)
 	$(PYTHON) tools/ppm2png.py $(BUILD)/frame.ppm $(BUILD)/frame.png 4
+
+# ---------------------------------------------------------------------------
+# Uji hardware ekstensi M dan timer MMIO (testbench self-checking, butuh GHDL)
+#   make test-hw
+# ---------------------------------------------------------------------------
+.PHONY: test-hw
+test-hw:
+	sh hw/sim/run_tests.sh
 
 # ---------------------------------------------------------------------------
 $(BUILD):

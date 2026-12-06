@@ -55,6 +55,7 @@ begin
     addr <= '1'; wr_data <= x"00000003"; wr_en <= '1';
     clocks(1);
     wr_en <= '0'; addr <= '0';
+    wait for 1 ns;   -- beri waktu addr berubah ke '0' (COUNT) sebelum dibaca
     assert rd_data = x"00000000"
       report "FAIL: clear command must reset the counter" severity failure;
     clocks(25);

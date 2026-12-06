@@ -7,6 +7,12 @@
 --   add sub sll slt sltu xor srl sra or and   fence (= nop)
 --   ecall/ebreak dan instruksi tak dikenal -> prosesor berhenti (halted = '1')
 --
+-- Ekstensi M (RV32M), aktif bila generic ENABLE_M = true:
+--   mul mulh mulhsu mulhu   perkalian di ALU (kombinasional, 2 siklus seperti ALU lain)
+--   div divu rem remu       pembagi iteratif divider.vhd (keadaan S_DIV, 35 siklus)
+--   Bila ENABLE_M = false, instruksi M dianggap tak dikenal (prosesor berhenti)
+--   sehingga inti kembali RV32I murni (untuk pengukuran "sebelum" ekstensi M).
+--
 -- Memori dibaca SINKRON (BRAM, latensi 1 siklus), karena itu prosesor
 -- dibuat multi-cycle (Harris & Harris RISC-V Ed., Bagian 7.4):
 --
@@ -14,8 +20,9 @@
 --   S_EXEC  : instruksi tersedia -> decode, ALU, tulis register, hitung PC
 --             (load: kirim alamat data lalu ke S_LOAD; store: tulis memori)
 --   S_LOAD  : data memori tersedia -> tulis ke register rd
+--   S_DIV   : khusus div/divu/rem/remu: tunggu divider.vhd selesai (33 siklus)
 --
---   CPI = 2 (ALU, branch, jump, store) atau 3 (load).
+--   CPI = 2 (ALU, branch, jump, store, mul*), 3 (load), atau 35 (div/rem).
 --   Pada clock 25 MHz: sekitar 10 juta instruksi per detik.
 -- =============================================================================
 library ieee;
@@ -25,7 +32,8 @@ use work.rv_pkg.all;
 
 entity rv32i_core is
   generic (
-    RESET_PC : std_logic_vector(31 downto 0) := x"00000000"
+    RESET_PC : std_logic_vector(31 downto 0) := x"00000000";
+    ENABLE_M : boolean := true                         -- ekstensi M (mul/div/rem)
   );
   port (
     clk        : in  std_logic;
@@ -46,7 +54,7 @@ entity rv32i_core is
 end entity rv32i_core;
 
 architecture rtl of rv32i_core is
-  type state_t is (S_FETCH, S_EXEC, S_LOAD, S_HALT);
+  type state_t is (S_FETCH, S_EXEC, S_LOAD, S_DIV, S_HALT);
   signal state : state_t := S_FETCH;
   signal pc    : unsigned(31 downto 0) := unsigned(RESET_PC);
 
@@ -72,6 +80,13 @@ architecture rtl of rv32i_core is
   signal rf_wdata   : std_logic_vector(31 downto 0);
   signal load_data  : std_logic_vector(31 downto 0);
   signal illegal    : std_logic;
+
+  -- ekstensi M
+  signal m_instr    : std_logic;                       -- instruksi RV32M (funct7 = 0000001)
+  signal is_div     : std_logic;                       -- div/divu/rem/remu (lewat divider)
+  signal div_start  : std_logic;
+  signal div_done   : std_logic;
+  signal div_result : std_logic_vector(31 downto 0);
 begin
 
   -- ---------------------------------------------------------------------------
@@ -106,7 +121,11 @@ begin
   -- ---------------------------------------------------------------------------
   -- ALU decoder: funct3 (+ instr[30]) -> operasi ALU
   -- ---------------------------------------------------------------------------
-  process (funct3, f7b5, opcode)
+  -- Instruksi RV32M: opcode OP dengan funct7 = 0000001
+  m_instr <= '1' when (ENABLE_M and opcode = OPC_OP and instr(31 downto 25) = F7_MULDIV) else '0';
+  is_div  <= m_instr and funct3(2);                    -- funct3 = 1xx -> div/divu/rem/remu
+
+  process (funct3, f7b5, opcode, m_instr)
   begin
     case funct3 is
       when "000" =>
@@ -120,14 +139,30 @@ begin
       when "110" => alu_op <= ALU_OR;
       when others => alu_op <= ALU_AND;
     end case;
-    -- [PENGEMBANGAN] Ekstensi M: bila opcode = OPC_OP dan instr[31:25] = "0000001",
-    --                pilih operasi mul/mulh/div/rem sesuai funct3.
+    -- Ekstensi M, bagian perkalian: funct3 = 0xx memilih mul/mulh/mulhsu/mulhu.
+    -- (funct3 = 1xx = pembagian, hasilnya dari divider, bukan dari ALU.)
+    if m_instr = '1' then
+      case funct3 is
+        when "000"  => alu_op <= ALU_MUL;
+        when "001"  => alu_op <= ALU_MULH;
+        when "010"  => alu_op <= ALU_MULHSU;
+        when "011"  => alu_op <= ALU_MULHU;
+        when others => alu_op <= ALU_ADD;
+      end case;
+    end if;
   end process;
 
   alu_b <= rs2_val when opcode = OPC_OP else std_logic_vector(imm_i);
 
   u_alu : entity work.alu
     port map (a => rs1_val, b => alu_b, op => alu_op, result => alu_y);
+
+  -- Pembagi iteratif: start dikirim 1 siklus pada S_EXEC, hasil dibaca pada S_DIV
+  div_start <= '1' when (state = S_EXEC and is_div = '1') else '0';
+
+  u_div : entity work.divider
+    port map (clk => clk, rst => rst, start => div_start, funct3 => funct3,
+              a => rs1_val, b => rs2_val, done => div_done, result => div_result);
 
   -- ---------------------------------------------------------------------------
   -- Pembanding branch
@@ -165,12 +200,16 @@ begin
   -- ---------------------------------------------------------------------------
   -- Instruksi mana yang menulis rd, dan instruksi tak dikenal
   -- ---------------------------------------------------------------------------
-  process (opcode)
+  process (opcode, instr)
   begin
     writes_rd <= '0';
     illegal   <= '0';
     case opcode is
-      when OPC_LUI | OPC_AUIPC | OPC_JAL | OPC_JALR | OPC_OP_IMM | OPC_OP => writes_rd <= '1';
+      when OPC_LUI | OPC_AUIPC | OPC_JAL | OPC_JALR | OPC_OP_IMM => writes_rd <= '1';
+      when OPC_OP =>
+        writes_rd <= '1';
+        -- instruksi M saat ENABLE_M = false: tak dikenal (bukan add/sub diam-diam)
+        if instr(31 downto 25) = F7_MULDIV and not ENABLE_M then illegal <= '1'; end if;
       when OPC_BRANCH | OPC_LOAD | OPC_STORE | OPC_FENCE => null;
       -- [PENGEMBANGAN] instruksi kustom: when OPC_CUSTOM0 => ...
       when others => illegal <= '1';   -- termasuk ecall/ebreak (OPC_SYSTEM)
@@ -232,10 +271,12 @@ begin
   -- ---------------------------------------------------------------------------
   -- Write-back
   -- ---------------------------------------------------------------------------
-  process (state, opcode, imm_u, pc, pc_plus4, alu_y, load_data)
+  process (state, opcode, imm_u, pc, pc_plus4, alu_y, load_data, div_result)
   begin
     if state = S_LOAD then
       rf_wdata <= load_data;
+    elsif state = S_DIV then
+      rf_wdata <= div_result;
     else
       case opcode is
         when OPC_LUI            => rf_wdata <= std_logic_vector(imm_u);
@@ -246,7 +287,10 @@ begin
     end if;
   end process;
 
-  rf_we <= '1' when (state = S_EXEC and writes_rd = '1') or state = S_LOAD else '0';
+  -- div/rem tidak menulis pada S_EXEC, melainkan pada S_DIV saat divider selesai
+  rf_we <= '1' when (state = S_EXEC and writes_rd = '1' and is_div = '0') or
+                    state = S_LOAD or
+                    (state = S_DIV and div_done = '1') else '0';
 
   -- ---------------------------------------------------------------------------
   -- Mesin keadaan
@@ -266,6 +310,8 @@ begin
               state <= S_HALT;
             elsif opcode = OPC_LOAD then
               state <= S_LOAD;
+            elsif is_div = '1' then
+              state <= S_DIV;                 -- PC ditahan sampai divider selesai
             else
               pc    <= pc_next;
               state <= S_FETCH;
@@ -273,6 +319,11 @@ begin
           when S_LOAD =>
             pc    <= pc_plus4;
             state <= S_FETCH;
+          when S_DIV =>
+            if div_done = '1' then
+              pc    <= pc_plus4;
+              state <= S_FETCH;
+            end if;
           when S_HALT =>
             null;
         end case;

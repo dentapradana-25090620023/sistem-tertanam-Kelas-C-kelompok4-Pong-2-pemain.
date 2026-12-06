@@ -1,3 +1,77 @@
+# Pong Pixel Retro-HD — Game 2D pada Prosesor RISC-V di FPGA Basys 3
+
+**Proyek Akhir Sistem Tertanam** — Sarjana Terapan Teknik Elektronika, FV UNY, semester gasal 2026/2027.
+**Kelompok 04 — Kelas C — Game: Pong 2 Pemain**
+Video demo: **[LINK VIDEO YOUTUBE — isi sebelum 7 Desember 2026]**
+
+Game Pong berjalan di prosesor RISC-V RV32I(M) buatan sendiri di FPGA Basys 3, tampil lewat VGA 640×480,
+dikendalikan keyboard USB, dengan skor di layar dan 7-segment.
+
+## Anggota
+
+| Nama | NIM | Kontribusi (berdasarkan riwayat commit, mohon dilengkapi) |
+| --- | --- | --- |
+| Denta Pradana | 25090620023 | kit repositori, `program_init.vhd`, mode Arcade dan skin bola, ekstensi M (hardware) |
+| Danang Lutviyanto | 25090620027 | perbaikan game Pong (`fix-game-pong`) |
+| Aditiya Farel | [isi NIM] | pembaruan game Pong |
+| Farahnaura | [isi NIM] | timer MMIO (`timer_mmio.vhd`, `tb_timer.vhd`) |
+
+## Fitur game (`sw/game/game.c`)
+
+- **Mode**: 2P VS, 1P melawan BOT (sisi kiri atau kanan, 4 level: EASY, NORMAL, HARD, GOD), dan ARCADE (4 stage, boss Amaterasu).
+- **Aturan**: KOMPETISI (11 poin + deuce) dan NORMAL (7 poin).
+- **Skill**: API, GAWANG, BESAR, BEKU, KECIL, ZIGZAG (2 slot per pemain).
+- **Antarmuka**: menu, pilihan skin raket dan bola, kredit, layar jeda, layar game over dengan main lagi tanpa reset.
+- **Skor**: tampil di layar VGA dan 7-segment; LED menampilkan poin. Sakelar **SW0 = 1** membuat 7-segment menampilkan waktu `game_update`.
+- Gerak disinkronkan 60 FPS dengan `wait_vsync()`.
+
+## Kontrol keyboard
+
+| Situasi | Tombol |
+| --- | --- |
+| Menu / skin | ↑ ↓ pilih baris, ← → ubah nilai, Enter pilih atau ubah, Spasi mulai atau kembali |
+| Main, raket kiri (P1) | **W** naik, **S** turun, **A** dan **D** pakai skill slot 1 dan 2 |
+| Main, raket kanan (P2) | **↑** naik, **↓** turun, **←** dan **→** pakai skill slot 1 dan 2 |
+| Main | **P** atau **Enter** = jeda |
+| Jeda | P lanjut; ↑ ↓ ← → Enter ubah pengaturan; Spasi ke menu |
+| Game over | **Enter** main lagi, **Spasi** ke menu |
+
+Di board: **SW15 atas = reset** (turunkan untuk menjalankan), btnU/D/L/R = panah, btnC = Enter dan Spasi,
+LED15 menyala bila prosesor berhenti.
+
+## Tugas hardware RISC-V
+
+1. **Timer MMIO** (`hw/periph/timer_mmio.vhd`, testbench `hw/sim/tb_timer.vhd`): penghitung mikrodetik di `0x2000_0020`,
+   kontrol enable/clear di `0x2000_0024`.
+2. **Ekstensi M** (`hw/core/alu.vhd`, `hw/core/divider.vhd`, `hw/core/rv32i_core.vhd`): `mul mulh mulhsu mulhu div divu rem remu`.
+   Testbench: `tb_alu_m`, `tb_divider`, `tb_core_m`. Penjelasan lengkap, cara uji, dan tabel pengukuran: **`hw/README_hw.md`**.
+
+Uji hardware (butuh GHDL): `make test-hw`.
+
+## Cara build
+
+Lihat bagian "Mulai cepat" di bawah (dari kit awal). Ringkasnya:
+
+```bash
+make pc APP=game               # coba di laptop (SDL2)
+make rv APP=game               # compile RISC-V -> hw/mem/program_init.vhd
+# Vivado: source hw/vivado/create_project.tcl   (sekali), lalu source hw/vivado/build_bitstream.tcl
+# Open Hardware Manager -> Program Device -> release/rv32_game.bit, SW15 di bawah
+make rv APP=game MARCH=rv32im  # versi yang memakai instruksi mul/div hardware
+```
+
+## Hasil (isi setelah build)
+
+`release/` berisi `rv32_game.bit`, `utilization.txt`, `timing_summary.txt`. Tabel sumber daya dan pengukuran ada di `hw/README_hw.md`.
+
+## Pemakaian kode, aset, dan alat bantu AI
+
+Kit awal: dosen pengampu (Faris Yusuf Baktiar, M.Cs.). Ekstensi M di hardware (ALU, divider, testbench, generator data uji),
+`sw/bench_m`, dan penyusunan README ini dibuat dengan bantuan Claude (Anthropic), lalu ditinjau dan diuji oleh anggota kelompok.
+**[Lengkapi: bagian `game.c`, timer, dan lainnya dibuat sendiri atau dengan bantuan alat apa.]**
+
+---
+
 # RV32 Game Kit — Game 2D pada Prosesor RISC-V di FPGA Basys 3
 
 Kit awal Proyek Akhir **Sistem Tertanam**, Sarjana Terapan Teknik Elektronika FV UNY,

@@ -1,6 +1,14 @@
 -- =============================================================================
--- alu.vhd -- ALU 32-bit untuk RV32I
--- Operasi: add sub sll slt sltu xor srl sra or and
+-- alu.vhd -- ALU 32-bit untuk RV32IM
+-- Operasi: add sub sll slt sltu xor srl sra or and mul mulh mulhsu mulhu
+--
+-- Perkalian KOMBINASIONAL dengan SATU pengali 33 x 33 bit bertanda yang melayani
+-- keempat varian (bit ke-33 = bit tanda operand, atau 0 bila operand tak bertanda):
+--   mul    : bertanda x bertanda      -> hasil[31:0]
+--   mulh   : bertanda x bertanda      -> hasil[63:32]
+--   mulhsu : bertanda x tak bertanda  -> hasil[63:32]
+--   mulhu  : tak bertanda x tak bertanda -> hasil[63:32]
+-- Pembagian (div divu rem remu) ada di divider.vhd.
 -- Referensi: Harris & Harris RISC-V Ed., Bagian 5.2.4 dan Tabel 7.3
 -- =============================================================================
 library ieee;
@@ -18,8 +26,17 @@ entity alu is
 end entity alu;
 
 architecture rtl of alu is
+  signal a_sgn, b_sgn : std_logic;          -- 1 = operand diperlakukan bertanda
+  signal a_ext, b_ext : signed(32 downto 0);
+  signal prod         : signed(65 downto 0);
 begin
-  process (a, b, op)
+  a_sgn <= '0' when op = ALU_MULHU else '1';
+  b_sgn <= '1' when (op = ALU_MUL or op = ALU_MULH) else '0';
+  a_ext <= signed(std_logic_vector'((a(31) and a_sgn) & a));
+  b_ext <= signed(std_logic_vector'((b(31) and b_sgn) & b));
+  prod  <= a_ext * b_ext;
+
+  process (a, b, op, prod)
     variable sh : integer range 0 to 31;
   begin
     sh := to_integer(unsigned(b(4 downto 0)));
@@ -36,7 +53,10 @@ begin
       when ALU_SRA  => result <= std_logic_vector(shift_right(signed(a), sh));
       when ALU_OR   => result <= a or b;
       when ALU_AND  => result <= a and b;
-      -- [PENGEMBANGAN] Ekstensi M: when ALU_MUL => ...
+      when ALU_MUL    => result <= std_logic_vector(prod(31 downto 0));
+      when ALU_MULH   => result <= std_logic_vector(prod(63 downto 32));
+      when ALU_MULHSU => result <= std_logic_vector(prod(63 downto 32));
+      when ALU_MULHU  => result <= std_logic_vector(prod(63 downto 32));
       when others   => result <= (others => '0');
     end case;
   end process;

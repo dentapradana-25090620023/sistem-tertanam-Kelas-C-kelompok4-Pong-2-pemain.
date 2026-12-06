@@ -24,6 +24,9 @@ use ieee.numeric_std.all;
 use work.rv_pkg.all;
 
 entity soc is
+  generic (
+    ENABLE_M : boolean := true          -- false = inti RV32I murni (tanpa mul/div/rem)
+  );
   port (
     clk      : in  std_logic;                       -- 25 MHz
     rst      : in  std_logic;
@@ -78,6 +81,7 @@ begin
   -- Inti prosesor
   -- ---------------------------------------------------------------------------
   u_core : entity work.rv32i_core
+    generic map (ENABLE_M => ENABLE_M)
     port map (clk => clk, rst => rst,
               imem_addr => imem_addr, imem_rdata => imem_rdata,
               dmem_addr => d_addr, dmem_wdata => d_wdata, dmem_we => d_we,
