@@ -10,7 +10,7 @@ Semester Gasal 2026/2027
 
 **Kelas C · Kelompok 04**
 
-[🎬 Video Demo]([https://youtu.be/EYW97UfPzHg?si=nyIuLY6eXqPeVU03]) · [📊 Laporan Timing](release/timing_summary.txt) · [📈 Utilisasi FPGA](release/utilization.txt)
+[🎥 Video Demo](https://youtu.be/EYW97UfPZHg) ·
 
 <br>
 
@@ -26,11 +26,11 @@ Semester Gasal 2026/2027
 
 | No | Nama | NIM | Peran |
 |:--:|---|:--:|---|
-| 1 | Aditiya Farel Muhammad | 25090620019 | [ISI: Pengembang logika game, pengembang hardware RISC-V, demonstran game] |
-| 2 | Farah Naura Lutfiani | 25090620021 | [ISI: Penguji demo di laptop dan Basys 3, penguji selftest dan simulasi prosesor, dokumentator 1] |
-| 3 | Denta Hero Pradana | 25090620023 | [ISI: Pengelola repositori GitHub, pengembang antarmuka, demonstran game] |
-| 4 | Danang Lutviyanto | 25090620027 | [ISI: Integrator board, editor dan pengunggah video ke YouTube] |
-| 5 | Akbar Angzililminan | 25090620029 | [ISI: Penguji kontrol keyboard, dokumentator 2, penyusun dan pengunggan laporan] |
+| 1 | Aditiya Farel Muhammad | 25090620019 | Pengembang logika game, pengembang hardware RISC-V, demonstran game |
+| 2 | Farah Naura Lutfiani | 25090620021 | [Penguji demo di laptop dan Basys 3, penguji selftest dan simulasi prosesor, dokumentator 1 |
+| 3 | Denta Hero Pradana | 25090620023 |  Pengelola repositori GitHub, pengembang antarmuka, demonstran game |
+| 4 | Danang Lutviyanto | 25090620027 | Integrator board, editor dan pengunggah video ke YouTube |
+| 5 | Akbar Angzililminan | 25090620029 | Penguji kontrol keyboard, dokumentator 2, penyusun dan pengunggan laporan |
 
 ## 📸 Tampilan
 
