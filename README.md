@@ -63,23 +63,19 @@ Semester Gasal 2026/2027
 <td width="50%" valign="top">
 
 ### Fitur wajib
-- 🎮 [Kontrol / input keyboard]
-- ⏱️ [Sinkronisasi gerak, misalnya `wait_vsync()`]
-- 🎲 [Penggunaan `rand16()`, bila ada]
-- 🔢 [Skor di layar VGA dan 7-segment]
-- 🔁 [Game over / menang, main lagi tanpa reset]
-- [Fitur wajib lain]
+- Raket kiri digerakkan W/S, raket kanan ↑/↓; keduanya bisa bergerak bersamaan
+- Bola memantul di dinding atas/bawah dan di raket
+- Poin bertambah saat bola melewati raket lawan
+- Pemain pertama yang mencapai 7 poin menang
 
 </td>
 <td width="50%" valign="top">
 
 ### Pengembangan dan bonus
-- [Mode permainan]
-- [Level kesulitan / bot]
-- [Skill / power-up]
-- [Skin / tema]
-- [Menu, jeda, kredit]
-- [Fitur bonus lain]
+- Mode 1 pemain melawan komputer (AI sederhana)
+- Bola makin cepat setiap kali mengenai raket
+- Arah pantulan bergantung pada titik kena di raket
+- Garis tengah dan efek visual
 
 </td>
 </tr>
