@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏓 Pong 
+# 🏓 Pong 🏓 
 
 ### Game 2D pada Prosesor RISC-V (RV32I) di FPGA Basys 3
 
@@ -10,7 +10,7 @@ Semester Gasal 2026/2027
 
 **Kelas C · Kelompok 04**
 
-[🎥 Video Demo](https://youtu.be/EYW97UfPzHg?si=_y7k14MkwYAqsmzC) ·
+[[🎥 Video Demo](https://youtu.be/EYW97UfPzHg) · [📊 Laporan Timing](release/timing_summary.txt) · [📈 Utilisasi FPGA](release/utilization.txt) ·
 
 <br>
 
@@ -27,7 +27,7 @@ Semester Gasal 2026/2027
 | No | Nama | NIM | Peran |
 |:--:|---|:--:|---|
 | 1 | Aditiya Farel Muhammad | 25090620019 | Pengembang logika game, pengembang hardware RISC-V, demonstran game |
-| 2 | Farah Naura Lutfiani | 25090620021 | [Penguji demo di laptop dan Basys 3, penguji selftest dan simulasi prosesor, dokumentator 1 |
+| 2 | Farah Naura Lutfiani | 25090620021 | Penguji demo di laptop dan Basys 3, penguji selftest dan simulasi prosesor, dokumentator 1 |
 | 3 | Denta Hero Pradana | 25090620023 |  Pengelola repositori GitHub, pengembang antarmuka, demonstran game |
 | 4 | Danang Lutviyanto | 25090620027 | Integrator board, editor dan pengunggah video ke YouTube |
 | 5 | Akbar Angzililminan | 25090620029 | Penguji kontrol keyboard, dokumentator 2, penyusun dan pengunggan laporan |
@@ -88,7 +88,6 @@ Semester Gasal 2026/2027
 </tr>
 </table>
 
-> Centang fitur hanya setelah diuji di Basys 3, bukan hanya di laptop.
 
 ## 🎹 Kontrol
 
@@ -224,18 +223,17 @@ release/         bitstream, utilization.txt, timing_summary.txt
 docs/            screenshot game
 ```
 
-## 🤖 Pengungkapan Penggunaan AI dan Sumber
+## 🤖 Penggunaan AI dan Sumber
 
 - Kode awal: **RV32 Game Kit** dari dosen pengampu.
+- Tidak ada kode yang disalin dari kelompok lain.
 - Alat bantu AI yang dipakai kelompok:
 
 | Alat bantu AI | Dipakai untuk |
 |---|---|
 | Claude Sonnet 5.5 (Anthropic), tingkat Mediumv | Memandu langkah kerja proyek (instalasi MSYS2 UCRT64, make, dan pustaka SDL2; penyiapan compiler RISC-V; repositori; Vivado; bitstream; pemrograman Basys 3) |
 | Copilot | Membantu proses pengembangan dan pengujian game FPGA, termasuk perbaikan antarmuka navigasi, debugging input keyboard, penyelesaian masalah build dan konfigurasi toolchain, deployment ke board Basys 3, serta pengelolaan kode sumber menggunakan GitHub. |
-
-- Seluruh keluaran AI dijalankan dan diuji oleh kelompok sebelum dipakai.
-- Tidak ada kode yang disalin dari kelompok lain.
+| ChatGPT | Digunakan sebagai sarana pendukung dalam proses perancangan, pengembangan, pengujian, dan dokumentasi sistem. Pemanfaatannya mencakup pemberian referensi teknis terkait pemrograman VHDL, analisis dan penyelesaian kesalahan (debugging), pendampingan dalam penggunaan perangkat lunak Vivado, serta interpretasi hasil sintesis, analisis timing, dan utilisasi FPGA dan membantu pengelolaan repository GitHub, termasuk pengelolaan branch, commit, dan push, serta penyusunan dokumentasi teknis proyek. |
 
 ---
 
