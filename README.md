@@ -10,7 +10,7 @@ Semester Gasal 2026/2027
 
 **Kelas C · Kelompok 04**
 
-[🎥 Video Demo](https://youtu.be/EYW97UfPZHg) ·
+[🎥 Video Demo](https://youtu.be/EYW97UfPzHg?si=_y7k14MkwYAqsmzC) ·
 
 <br>
 
