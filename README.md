@@ -36,7 +36,7 @@ Semester Gasal 2026/2027
 | 2 | Farah Naura Lutfiyani | 25090620021 | Integrator board, penguji selftest dan simulasi prosesor, dokumentator 1 |
 | 3 | Denta Hero Pradana | 25090620023 | Pengelola repositori GitHub, pengembang antarmuka, demonstran game |
 | 4 | Danang Lutfiyanto | 25090620027 | Penguji demo di laptop dan Basys 3, editor dan pengunggah video ke YouTube |
-| 5 | Akbar Angzililminan | 25090620029 | Penguji keyboard, dokumentator, penyusun dan pengunggan laporan |
+| 5 | Akbar Angzililminan | 25090620029 | Penguji kontrol keyboard, dokumentator 2, penyusun dan pengunggan laporan |
 
 ## 📸 Tampilan
 
