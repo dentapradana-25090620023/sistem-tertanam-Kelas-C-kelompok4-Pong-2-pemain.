@@ -1,172 +1,246 @@
-# RV32 Game Kit — Game 2D pada Prosesor RISC-V di FPGA Basys 3
+<div align="center">
 
-Kit awal Proyek Akhir **Sistem Tertanam**, Sarjana Terapan Teknik Elektronika FV UNY,
-semester gasal 2026/2027. Dosen pengampu: Faris Yusuf Baktiar, M.Cs.
+# 🏓 Pong 
 
-Kit ini berisi **SoC RISC-V lengkap** (prosesor RV32I, memori, VGA, keyboard PS/2,
-7-segment) dan **pustaka C** untuk membuat game. Semua bagian sudah diuji di
-simulasi. Tugas kelompok: membuat game di `sw/game/game.c`, mengembangkan
-antarmukanya, dan mengerjakan satu tugas hardware RISC-V.
+### Game 2D pada Prosesor RISC-V (RV32I) di FPGA Basys 3
+
+**Proyek Akhir Mata Kuliah Sistem Tertanam**
+Program Studi Sarjana Terapan Teknik Elektronika · Fakultas Vokasi · Universitas Negeri Yogyakarta
+Semester Gasal 2026/2027
+
+**Kelas C · Kelompok 04**
+
+[🎬 Video Demo]([https://youtu.be/EYW97UfPzHg?si=nyIuLY6eXqPeVU03]) · [📊 Laporan Timing](release/timing_summary.txt) · [📈 Utilisasi FPGA](release/utilization.txt)
+
+<br>
+
+<img src="docs/pong_menu.png" width="30%" alt="Menu utama">&nbsp;
+<img src="docs/pong_arcade.png" width="30%" alt="Bermain">&nbsp;
+<img src="docs/pong_gameover.png" width="30%" alt="Game over">
+
+</div>
 
 ---
 
-## 1. Struktur folder
+## 👥 Anggota Kelompok
 
+| No | Nama | NIM | Peran |
+|:--:|---|:--:|---|
+| 1 | Aditiya Farel Muhammad | 25090620019 | [ISI: Pengembang logika game, pengembang hardware RISC-V, demonstran game] |
+| 2 | Farah Naura Lutfiani | 25090620021 | [ISI: Penguji demo di laptop dan Basys 3, penguji selftest dan simulasi prosesor, dokumentator 1] |
+| 3 | Denta Hero Pradana | 25090620023 | [ISI: Pengelola repositori GitHub, pengembang antarmuka, demonstran game] |
+| 4 | Danang Lutviyanto | 25090620027 | [ISI: Integrator board, editor dan pengunggah video ke YouTube] |
+| 5 | Akbar Angzililminan | 25090620029 | [ISI: Penguji kontrol keyboard, dokumentator 2, penyusun dan pengunggan laporan] |
+
+## 📸 Tampilan
+
+<div align="center">
+
+| Menu utama | Pengaturan skin tongkat dan bola |
+|:--:|:--:|
+| <img src="docs/pong_menu.png" width="360" alt="Menu utama"> | <img src="docs/pong_skin.png" width="360" alt="Pengaturan skin"> |
+
+| Mode Arcade | Mode 2 pemain |
+|:--:|:--:|
+| <img src="docs/pong_arcade.png" width="360" alt="Mode Arcade"> | <img src="docs/pong_2p.png" width="360" alt="Mode 2 pemain"> |
+
+| Skill aktif (Arcade) | Boss GOD |
+|:--:|:--:|
+| <img src="docs/pong_skill.png" width="360" alt="Skill aktif"> | <img src="docs/pong_boss.png" width="360" alt="Boss GOD"> |
+
+| Pause | Game over |
+|:--:|:--:|
+| <img src="docs/pong_pause.png" width="360" alt="Pause"> | <img src="docs/pong_gameover.png" width="360" alt="Game over"> |
+
+| Kredit tim pengembang |
+|:--:|
+| <img src="docs/pong_kredit.png" width="360" alt="Kredit"> |
+
+</div>
+
+## ✨ Fitur
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Fitur wajib
+- 🎮 Raket kiri digerakkan W/S, raket kanan ↑/↓; keduanya bisa bergerak bersamaan
+- 🧱 Bola memantul di dinding atas/bawah dan di raket
+- 🔢 Poin bertambah saat bola melewati raket lawan
+- 🏆 Pemain pertama yang mencapai 7 poin menang
+
+</td>
+<td width="50%" valign="top">
+
+### Bonus dan pengembangan
+- 🤖 Mode 1 pemain melawan melawan komputer/AI sederhana (EASY sampai GOD)
+- 🚀 Bola makin cepat setiap kali mengenai raket
+- 📐 Arah pantulan bergantung pada titik kena di raket
+- ✨ Garis tengah, jejak bola, kilatan raket
+- 🔢 Posisi dan kecepatan bola **fixed-point** (posisi ×16)
+- 🕹️ Mode **ARCADE** 4 stage, boss GOD (Amaterasu)
+- 💥 6 skill: Api, Gawang, Besar, Beku, Kecil, Zigzag (2 slot per pemain)
+- 🎨 Kostum raket (huruf dan simbol), 7 skin bola, pilihan warna
+- ⏸️ Pause, layar kredit, 4 tingkat kecepatan raket
+
+</td>
+</tr>
+</table>
+
+> Centang fitur hanya setelah diuji di Basys 3, bukan hanya di laptop.
+
+## 🎹 Kontrol
+
+| Layar | Tombol |
+|---|---|
+| **Menu** | `↑/↓` atau `W/S` pilih · `←/→` atau `A/D` ubah nilai · `Enter` konfirmasi · `Space` mulai |
+| **Bermain (2P)** | P1 = `W/S` gerak, `A/D` skill · P2 = `↑/↓` gerak, `←/→` skill · `P` atau `Enter` jeda |
+| **Bermain (1P BOT)** | Kontrol sisi yang dipilih (KIRI atau KANAN), bot menggerakkan sisi lawan |
+| **Pause** | `↑/↓` pilih · `←/→` ubah · `Enter` konfirmasi · `P` lanjut · `Space` ke menu |
+| **Game over** | `Enter` main lagi · `Space` ke menu |
+| **Stage clear** | `Enter` lanjut stage · `Space` ke menu |
+| **Board Basys 3** | `btnU/D/L/R` = panah · `btnC` = Enter/Space · `SW0` = tampilkan waktu `game_update` di 7-segment |
+
+Untuk aturan sesuai spesifikasi G.1 (7 poin), pilih mode **2P VS** dan rule **NORMAL** di menu.
+
+<details>
+<summary><b>Alur layar game (state machine)</b></summary>
+
+```mermaid
+stateDiagram-v2
+    [*] --> MENU
+    MENU --> PLAY: MULAI / Space
+    MENU --> SKIN: GANTI SKIN
+    SKIN --> MENU: SIMPAN / Space
+    MENU --> CREDITS: TIM / KREDIT
+    CREDITS --> MENU: Enter / Space
+    PLAY --> PAUSE: P / Enter
+    PAUSE --> PLAY: LANJUT / P
+    PAUSE --> MENU: KE MENU UTAMA
+    PLAY --> STAGE_CLEAR: menang stage (Arcade)
+    STAGE_CLEAR --> PLAY: Enter
+    STAGE_CLEAR --> MENU: Space
+    PLAY --> GAMEOVER: poin target tercapai
+    GAMEOVER --> PLAY: Enter
+    GAMEOVER --> MENU: Space
 ```
-rv32-game-kit/
-├── hw/                         Hardware (VHDL)
-│   ├── core/                   rv_pkg, alu, regfile, rv32i_core (prosesor)
-│   ├── mem/                    main_mem (32 KB), fb_mem (framebuffer), program_init (otomatis)
-│   ├── periph/                 vga_fb, ps2_rx, key_state, seg7_hex
-│   ├── top/                    soc (bus MMIO), top_basys3, basys3.xdc
-│   ├── sim/                    tb_soc (testbench + "kamera" VGA)
-│   └── vivado/                 create_project.tcl, build_bitstream.tcl
-├── sw/                         Software (C)
-│   ├── common/                 hal.h, keys.h, gfx.c, font.h, libmini.c, crt0.S, link.ld
-│   ├── hal_rv.c                HAL untuk FPGA (memory-mapped I/O)
-│   ├── hal_pc.c                HAL untuk laptop (SDL2)
-│   ├── demo/                   demo bola memantul + uji keyboard
-│   ├── selftest/               uji instruksi prosesor
-│   └── game/                   KERANGKA GAME — diisi kelompok
-├── tools/                      bin2vhd.py, ppm2png.py, gen_font.py
-├── release/                    bitstream & laporan Vivado untuk pengumpulan
-└── Makefile
-```
 
-## 2. Mulai cepat
+</details>
 
-Semua perintah dijalankan dari folder repositori (Windows: terminal **MSYS2 UCRT64**).
+## 🛠️ Cara Build
 
-### a. Jalankan di laptop (paling cepat untuk mengembangkan game)
+Perintah dijalankan dari terminal **MSYS2 UCRT64** (Windows) di folder proyek (tempat `Makefile` berada).
 
 ```bash
-make pc                 # demo
-make pc APP=selftest    # uji prosesor versi PC
-make pc APP=game        # game kelompok
+cd /c/Proyek/rv32-game-kit
 ```
 
-Muncul jendela 640×480. Tekan **F12** untuk menyimpan tangkapan layar `screenshot.ppm`
-(ubah ke PNG: `python3 tools/ppm2png.py screenshot.ppm screenshot.png`).
-
-### b. Jalankan di FPGA Basys 3
-
-1. Compile program untuk RISC-V:
-   ```bash
-   make rv APP=demo
-   ```
-   Perintah ini menulis `hw/mem/program_init.vhd` (isi awal memori) dan
-   `build/demo.lst` (hasil disassembly — berguna untuk laporan).
-   Pengguna Ubuntu yang memakai compiler dari apt: `make rv CROSS=riscv64-unknown-elf-`.
-2. **Sekali saja**, buat proyek Vivado. Di Vivado 2026.1 buka *Window → Tcl Console*:
-   ```tcl
-   cd C:/lokasi/rv32-game-kit
-   source hw/vivado/create_project.tcl
-   ```
-3. Klik **Generate Bitstream** (atau `source hw/vivado/build_bitstream.tcl`, yang juga
-   menyalin bitstream dan laporan pemakaian sumber daya ke `release/`).
-4. *Open Hardware Manager → Auto Connect → Program Device*.
-5. Pastikan **SW15 di posisi bawah** (SW15 atas = prosesor ditahan reset).
-
-Setiap kali kode C berubah: ulangi `make rv`, lalu Generate Bitstream lagi.
-
-### c. Simulasi (opsional, butuh GHDL)
-
+**1. Uji cepat di laptop**
 ```bash
-make sim APP=demo FRAMES=3
+make pc APP=game
 ```
 
-Testbench menjalankan program di prosesor, mengirim tombol **W** lewat protokol PS/2,
-lalu menyimpan tampilan VGA frame ke-3 sebagai `build/frame.png`. Simulasi juga bisa
-dijalankan di Vivado (*Run Simulation*, top `tb_soc`); satu frame = 16,8 ms waktu simulasi.
+**2. Simulasi GHDL (opsional)**
+```bash
+make sim APP=game FRAMES=2        # hasil: build/frame.png
+```
 
-## 3. Kontrol di board
+**3. Compile untuk RISC-V**
+```bash
+make rv APP=game
+```
 
-| Kontrol | Fungsi |
-| --- | --- |
-| SW15 | atas = reset, bawah = jalan |
-| btnU / btnD / btnL / btnR | sama dengan tombol panah keyboard |
-| btnC | sama dengan Enter dan Spasi |
-| Menu game | Up/Down atau W/S untuk memilih; Left/Right atau A/D untuk mengubah opsi |
-| Saat bermain | W/S menggerakkan pemain kiri; Up/Down menggerakkan pemain kanan |
-| LED15 | menyala bila prosesor berhenti (instruksi tak dikenal / `ecall`) |
-| 7-segment | diatur program (`score_show`, `seg7_hex`) |
-| Port USB (J2) | keyboard |
-| Port VGA | monitor |
+**4. Bitstream di Vivado 2026.1**
 
-## 4. Peta memori
+1. Buka `build/vivado/rv32_game_kit.xpr`.
+2. Klik kanan **synth_1**, pilih **Reset Runs**, lalu **Generate Bitstream**.
+3. **Hardware Manager → Auto Connect → Program Device** dengan `top_basys3.bit`, lalu tekan tombol reset CPU.
 
-| Alamat | Isi | Akses |
-| --- | --- | --- |
-| `0x0000_0000`–`0x0000_7FFF` | Memori utama 32 KB: program, data, stack | baca/tulis |
-| `0x1000_0000`–`0x1000_4AFF` | Framebuffer 160×120, 1 byte/piksel RGB332 | baca/tulis |
-| `0x2000_0000` | BTN: bit 0–4 = U, D, L, R, C | baca |
-| `0x2000_0004` | SW: 16 sakelar | baca |
-| `0x2000_0008` | LED: 16 LED | tulis |
-| `0x2000_000C` | SEG7: 4 digit heksa | tulis |
-| `0x2000_0010` | FRAME: naik 1 setiap frame (60 Hz) | baca |
-| `0x2000_0014` | RAND: LFSR 16 bit | baca |
-| `0x2000_0018` | KEYEVT: event keyboard terakhir | baca |
-| `0x2000_0100`–`0x2000_011C` | KEYS: 256 bit status tombol | baca |
+> Jika synthesis gagal karena `timer_mmio` tidak ditemukan, tambahkan `hw/periph/timer_mmio.vhd` lewat **Add Sources** (tanpa mencentang "Copy sources into project").
 
-Piksel (x, y) berada di `0x1000_0000 + y*160 + x`. Warna RGB332: `rrrgggbb`
-(0x00 hitam, 0xFF putih, 0xE0 merah, 0x1C hijau, 0x03 biru).
+## 🧠 Arsitektur SoC
 
-## 5. Fungsi HAL (`sw/common/hal.h`)
+```mermaid
+flowchart LR
+    CPU["Inti RV32I<br/>multi-cycle, 25 MHz"] <--> BUS{{"Bus MMIO"}}
+    BUS <--> MEM["Memori utama<br/>32 KB"]
+    BUS <--> FB["Framebuffer 160×120<br/>RGB332"]
+    FB --> VGA["VGA 640×480 @ 60 Hz"]
+    KB["Keyboard USB (PS/2)"] --> BUS
+    BUS --> SEG["7-segment · LED"]
+    BUS <--> TIM["Timer MMIO<br/>0x2000_0020"]
+```
 
-| Fungsi | Keterangan |
-| --- | --- |
-| `hal_init()` | panggil sekali di awal `main()` |
-| `wait_vsync()` | tunggu frame berikutnya (60 FPS) dan perbarui status tombol |
-| `frame_count()`, `rand16()` | penghitung frame, angka acak 0–65535 |
-| `fb_clear(c)`, `fb_pixel(x,y,c)`, `fb_get(x,y)` | layar dan piksel |
-| `fb_rect(x,y,w,h,c)`, `fb_frame(x,y,w,h,c)` | kotak terisi dan garis tepi |
-| `fb_sprite(x,y,rows,w,h,c)` | gambar 1 bit (lebar ≤ 8) |
-| `fb_text(x,y,s,c)`, `fb_text_big(x,y,s,c,skala)` | teks font 3×5 (sel 4×6) |
-| `fb_text_width(s,skala)` | lebar teks, untuk menengahkan judul |
-| `fb_number(x,y,n,c)`, `fb_hex(x,y,v,digit,c)` | angka desimal / heksa |
-| `key_down(k)` | 1 selama tombol ditekan (`KEY_W`, `KEY_UP`, …, lihat `keys.h`) |
-| `key_pressed(k)` | 1 hanya pada frame tombol mulai ditekan (untuk menu) |
-| `score_show(a,b)` | dua skor desimal 0–99 di 7-segment |
-| `led_set(v)`, `sw_read()`, `seg7_hex(v)` | LED, sakelar, 7-segment heksa |
+## ⏲️ Tugas Hardware (Langkah 7)
 
-## 6. Tips membuat game
+Tugas yang dikerjakan: **Ekstensi M (RV32M)**, yaitu perkalian dan pembagian di hardware.
 
-- **Kembangkan di laptop dulu** (`make pc APP=game`), baru uji di board.
-- **Jangan `fb_clear()` setiap frame.** Framebuffer langsung tampil ke monitor, jadi
-  menghapus seluruh layar membuat gambar berkedip. Hapus objek di posisi lamanya,
-  lalu gambar di posisi baru (lihat `sw/demo/demo.c`).
-- **RV32I tidak punya instruksi kali/bagi.** `*`, `/`, `%` dengan variabel dihitung oleh
-  `libmini.c` (lambat). Gunakan geser (`x << 2` = `x * 4`) bila bisa.
-  Perkalian dengan konstanta (mis. `y * 160`) sudah diubah compiler menjadi geser.
-- Gunakan **fixed-point** untuk gerak halus: simpan posisi ×16, tampilkan `pos >> 4`.
-- Tidak ada `printf`, `malloc`, atau pustaka standar C. Gunakan array statis.
-- Batas memori: program + data maksimum ~28 KB (4 KB untuk stack).
+| Berkas | Perubahan |
+|---|---|
+| `hw/core/rv_pkg.vhd` | Konstanta operasi ALU untuk instruksi M dan `F7_MULDIV` (`funct7 = 0000001`) |
+| `hw/core/alu.vhd` | Operasi `mul`, `mulh`, `mulhsu`, `mulhu` |
+| `hw/core/rv32i_core.vhd` | Decoder instruksi M, keadaan `S_DIV` pada mesin keadaan (pembagi iteratif), dan generic `ENABLE_M` |
+| `hw/sim/tb_rv32m.vhd` | Testbench instruksi M dan kasus khusus |
+ 
+| Instruksi | Implementasi | Siklus |
+|---|---|--:|
+| `mul`, `mulh`, `mulhsu`, `mulhu` | Dihitung di ALU | 2 |
+| `div`, `divu`, `rem`, `remu` | Pembagi iteratif (keadaan `S_DIV`) | 35 |
+ 
+Kasus khusus sesuai spesifikasi RISC-V: pembagi nol menghasilkan hasil bagi `0xFFFFFFFF` dan sisa sama dengan yang dibagi, sedangkan overflow bertanda (`-2^31 ÷ -1`) menghasilkan `-2^31` dengan sisa 0.
+ 
+Generic `ENABLE_M` bernilai `false` mengembalikan inti menjadi RV32I murni (instruksi M dianggap tak dikenal dan prosesor berhenti). `MARCH=rv32i` pada `make rv` hanya membatasi instruksi yang dihasilkan compiler. Program dikompilasi dengan `make rv APP=<nama> MARCH=rv32im`.
 
-## 7. Titik pengembangan hardware
+### Pengujian
 
-Cari komentar `[PENGEMBANGAN]` di kode VHDL:
+`make sim-m` mengompilasi `rv_pkg`, `alu`, `regfile`, `rv32i_core`, dan testbench `tb_rv32m` dengan GHDL, lalu menjalankannya. Testbench memeriksa instruksi M dan kasus khusus (pembagian nol, overflow bertanda). Hasilnya `PASS: RV32M instructions and corner cases passed`. Empat peringatan `metavalue detected` pada waktu 0 muncul karena sinyal belum terinisialisasi sebelum reset dan tidak memengaruhi hasil.
 
-| Tugas | File yang diubah |
-| --- | --- |
-| Ekstensi M (`mul`, `div`, `rem`) | `rv_pkg.vhd`, `alu.vhd`, `rv32i_core.vhd`; compile dengan `make rv MARCH=rv32im`; uji dengan `APP=selftest` |
-| Periferal baru (suara PWM, timer) | `soc.vhd` (alamat `0x2000_0020` ke atas), `top_basys3.vhd`, `basys3.xdc`, `hal.h`, `hal_rv.c`, `hal_pc.c` |
-| Instruksi kustom | opcode `OPC_CUSTOM0` di `rv32i_core.vhd`; panggil dari C dengan `asm volatile(".insn r 0x0B, ...")` |
-| Framebuffer 1 bit/piksel atau double buffer | `fb_mem.vhd`, `vga_fb.vhd`, `gfx.c` |
+**Selftest lulus.** Build `make rv APP=selftest MARCH=rv32im` dijalankan di Basys 3. Instruksi `mul`, `div`, `rem`, dan `divu` terpakai asli (terlihat di `build/selftest.lst`). Semua 15 kelompok instruksi OK dan layar menampilkan **SEMUA LULUS**.
+<img src="docs/selftest.png" width="360" alt="Hasil Selftest">
 
-## 8. Mengatasi masalah
+### Jumlah siklus satu frame, sebelum dan sesudah
 
-| Gejala | Penyebab / solusi |
-| --- | --- |
-| Layar hitam, LED15 mati | SW15 masih di atas (reset). Turunkan SW15. |
-| LED15 menyala | Prosesor menemui instruksi tak dikenal. Periksa `MARCH` (harus `rv32i` kecuali ekstensi M sudah dibuat). |
-| Monitor "No signal" | Periksa kabel VGA; coba monitor lain. |
-| Tombol tidak terbaca di board | Keyboard tidak kompatibel dengan chip USB→PS/2 Basys 3. Lihat angka EVENT di demo: bila tidak berubah saat ditekan, ganti keyboard (keyboard sederhana/lama lebih mudah dikenali). Jika panah terbaca sebagai kode keypad tanpa awalan `E0`, demo dan game tetap memetakannya sebagai panah. Tombol board tetap bisa dipakai. |
-| `riscv-none-elf-gcc: command not found` | Folder `bin` xPack belum masuk PATH (lihat jobsheet). |
-| `sdl2-config: command not found` | Windows: gunakan terminal **MSYS2 UCRT64**, bukan MSYS. Linux: `sudo apt install libsdl2-dev`. |
-| Program terlalu besar | Pesan dari linker: kurangi data/array besar. |
+Diukur dengan timer MMIO di alamat `0x20000020` (`ENABLE_HW_TIMER` aktif di `game.c`). Nilainya tampil di 7-segment saat `SW0` dinyalakan. Timer menghitung **mikrodetik**, sehingga 1 µs ≈ 25 siklus pada clock 25 MHz. Yang diukur adalah waktu kerja aktif untuk input, update, dan gambar, **tidak termasuk** waktu menunggu VSync. Satu frame VGA (800 × 525 pada 25 MHz) ≈ 420.000 siklus ≈ 16.800 µs.
 
-## 9. Referensi
+Program yang diukur: **game** (`APP=game`). Pengukuran "sebelum" memakai program yang dikompilasi tanpa instruksi M (perkalian dan pembagian lewat fungsi software), dijalankan pada hardware yang sama.
 
-- S. Harris & D. Harris, *Digital Design and Computer Architecture: RISC-V Edition*, 2021 (Bab 6, 7, 9).
-- F. Bruno, *FPGA Programming for Beginners*, 2021 (Bab 9 VGA, Bab 10 keyboard).
-- Digilent, *Basys 3 Reference Manual*.
+| Build | Perintah | 7-segment (hex) | Durasi (µs) | Siklus | % frame |
+|---|---|:--:|--:|--:|--:|
+| RV32I (sebelum) | `make rv APP=game MARCH=rv32i` | 02F1 | 753 | 18.825 | 4,5% |
+| RV32IM (sesudah) | `make rv APP=game MARCH=rv32im` | 02CC | 716 | 17.900 | 4,3% |
+
+Percepatannya 753 ÷ 716 = 1,05 kali.
+Dampaknya kecil karena kedua build hanya memakai sekitar 4,3–4,5% dari periode frame dan game ini jarang melakukan perkalian dan pembagian.
+
+## 📁 Struktur Repositori
+
+```
+hw/              VHDL: inti RV32I, memori, periferal, SoC, testbench, skrip Vivado
+sw/game/         game.c (Pong Pixel Retro-HD)
+sw/common/       HAL, font, gfx, libmini
+tools/           skrip bantu (bin2vhd.py, ppm2png.py)
+release/         bitstream, utilization.txt, timing_summary.txt
+docs/            screenshot game
+```
+
+## 🤖 Pengungkapan Penggunaan AI dan Sumber
+
+- Kode awal: **RV32 Game Kit** dari dosen pengampu.
+- Alat bantu AI yang dipakai kelompok:
+
+| Alat bantu AI | Dipakai untuk |
+|---|---|
+| Claude Sonnet 5.5 (Anthropic), tingkat Mediumv | Memandu langkah kerja proyek (instalasi MSYS2 UCRT64, make, dan pustaka SDL2; penyiapan compiler RISC-V; repositori; Vivado; bitstream; pemrograman Basys 3) |
+| Copilot | Membantu proses pengembangan dan pengujian game FPGA, termasuk perbaikan antarmuka navigasi, debugging input keyboard, penyelesaian masalah build dan konfigurasi toolchain, deployment ke board Basys 3, serta pengelolaan kode sumber menggunakan GitHub. |
+
+- Seluruh keluaran AI dijalankan dan diuji oleh kelompok sebelum dipakai.
+- Tidak ada kode yang disalin dari kelompok lain.
+
+---
+
+<div align="center">
+
+Dibuat untuk Mata Kuliah **Sistem Tertanam** · Prodi D4 Teknik Elektronika · FV UNY
+
+</div>
