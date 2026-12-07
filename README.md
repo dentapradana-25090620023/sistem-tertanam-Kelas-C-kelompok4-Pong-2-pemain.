@@ -32,10 +32,11 @@ Semester Gasal 2026/2027
 
 | No | Nama | NIM | Peran |
 |:--:|---|:--:|---|
-| 1 | [Nama] | [NIM] | [Peran / kontribusi] |
-| 2 | [Nama] | [NIM] | [Peran / kontribusi] |
-| 3 | [Nama] | [NIM] | [Peran / kontribusi] |
-| 4 | [Nama] | [NIM] | [Peran / kontribusi] |
+| 1 | Aditiya Farel Muhammad | 25090620019 | Pengembang logika game, pengembang hardware RISC-V, demonstran game |
+| 2 | Farah Naura Lutfiyani | 25090620021 | Integrator board, penguji selftest dan simulasi prosesor, dokumentator 1 |
+| 3 | Denta Hero Pradana | 25090620023 | Pengelola repositori GitHub, pengembang antarmuka, demonstran game |
+| 4 | Danang Lutfiyanto | 25090620027 | Penguji demo di laptop dan Basys 3, editor dan pengunggah video ke YouTube |
+| 5 | Akbar Angzililminan | 25090620029 | Penguji keyboard, dokumentator, penyusun dan pengunggan laporan |
 
 ## 📸 Tampilan
 
